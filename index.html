@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to Avengers: Doomsday – Lore Quiz &amp; Watchlist Advisor</title>
+<meta name="description" content="Check what you've watched since Infinity War, answer one lore question per title, and get your top two things to watch before Avengers: Doomsday.">
+<style>
+:root{
+  --bg:#0f1c1a;--panel:#162826;--line:#2b4440;--text:#e3e9e6;--mute:#94a8a2;
+  --gold:#d2a65a;--gold-ink:#1a1405;--ok:#6fbf8e;--bad:#e0705f;--skip:#8d9aa6;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#eceee9;--panel:#fbfbf8;--line:#c9d1cb;--text:#1a2623;--mute:#556862;
+  --gold:#8a5d12;--gold-ink:#fff;--ok:#1f7a48;--bad:#b23a2b;--skip:#5d6b77}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);min-height:100vh;display:flex;flex-direction:column}
+header,main,footer{width:100%;max-width:720px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}
+h1{font:700 clamp(1.6rem,5vw,2.3rem)/1.1 var(--serif);margin:0 0 4px;letter-spacing:.01em}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.prog{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mute);margin-top:6px;gap:12px}
+main{flex:1;padding-top:22px;padding-bottom:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+.card h2{font:700 1.5rem/1.2 var(--serif);margin:0 0 6px}
+.meta{color:var(--mute);font-size:.9rem;margin:0 0 16px}
+.q{font:1.15rem/1.4 var(--serif);margin:0 0 16px}
+.btns{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;text-align:left}
+button:hover{border-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:600;text-align:center}
+button.ghost{color:var(--mute);font-size:.9rem;text-align:center}
+.fb{border-left:4px solid var(--line);padding:4px 0 4px 14px;margin:0 0 16px}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb strong{display:block}
+.brief h3{font:700 1.05rem var(--serif);margin:18px 0 4px}
+.brief p,.brief li{color:var(--mute);margin:0 0 4px;font-size:.95rem}
+.brief ul{margin:0;padding-left:18px}
+.log{list-style:none;margin:0 0 18px;padding:0}
+.log li{display:flex;justify-content:space-between;gap:12px;border-left:4px solid var(--line);padding:6px 0 6px 12px;margin-bottom:6px}
+.log .correct{border-color:var(--ok)}.log .wrong{border-color:var(--bad)}.log .unseen{border-color:var(--skip)}.log .na{border-color:var(--line);opacity:.6}
+.tag{font-size:.85rem;color:var(--mute);white-space:nowrap}
+.rec{border:1px solid var(--gold);border-radius:10px;padding:16px;margin-bottom:12px}
+.rec h3{font:700 1.2rem var(--serif);margin:0 0 4px}
+.rt{font-weight:700;color:var(--gold)}
+.tip{color:var(--mute);margin:14px 0 18px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 16px}
+.sum span{font-size:.9rem;color:var(--mute)}.sum b{color:var(--text);font-size:1.1rem}
+footer{padding-bottom:20px;color:var(--mute);font-size:.8rem}
+@media (max-width:600px){header,main,footer{padding-left:14px;padding-right:14px}.card{padding:16px}.row button{flex:1 1 100%}}
+@media (max-width:380px){body{font-size:15px}.prog{flex-direction:column;gap:2px}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Road to Avengers: Doomsday</h1>
+  <p class="sub">Lore quiz &amp; watchlist advisor, from Thanos onward</p>
+  <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+  <div class="prog"><span id="proglabel"></span><span id="progtally"></span></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<footer>Road to Doomsday Quiz v1.0.0 · Runtimes are approximate (series totals ~). Edit the ITEMS array to adjust.</footer>
+
+<script>
+'use strict';
+/* Runtime (mins) stored per title/season. Series totals are approximate. */
+var ITEMS=[
+{id:'iw',title:'Avengers: Infinity War',kind:'film',year:2018,mins:149,w:4,
+ why:'it sets up Thanos and the Snap that the Multiverse Saga grows out of',
+ q:'What does Thanos sacrifice to obtain the Soul Stone?',o:['Gamora','Nebula','Loki','Red Skull'],a:0,
+ fact:'Thanos sacrifices Gamora on Vormir to get the Soul Stone.'},
+{id:'eg',title:'Avengers: Endgame',kind:'film',year:2019,mins:181,w:7,
+ why:'it introduces branching timelines and closes out Steve Rogers\u2019s story, including his Peggy choice',
+ q:'How do the Avengers travel through time in Endgame?',o:['The Quantum Realm','The Time Stone in a loop','Sling Ring portals','The Mirror Dimension'],a:0,
+ fact:'They use Pym Particles and the Quantum Realm to travel through time.'},
+{id:'fatws',title:'The Falcon and the Winter Soldier',kind:'series',year:2021,eps:6,mins:320,w:6,
+ why:'it hands the shield to Sam Wilson, who now leads the Avengers',
+ q:'What does Sam Wilson do with the shield at the start of the series?',o:['Donates it to a museum','Keeps it','Gives it to Bucky','Throws it into the ocean'],a:0,
+ fact:'Sam donates the shield to the Smithsonian, and the government gives it to John Walker.'},
+{id:'loki1',title:'Loki: Season 1',kind:'series',year:2021,eps:6,mins:285,w:10,
+ why:'it introduces the TVA, the Sacred Timeline, and the birth of the multiverse',
+ q:'Who does Sylvie kill at the end of Season 1, setting the multiverse loose?',o:['He Who Remains','Ravonna Renslayer','Mobius','Miss Minutes'],a:0,
+ fact:'Sylvie kills He Who Remains, which splinters the timeline into branches.'},
+{id:'shang',title:'Shang-Chi and the Legend of the Ten Rings',kind:'film',year:2021,mins:132,w:4,
+ why:'it brings in the Ten Rings and a hidden world of mystic power',
+ q:'What creature is trapped beneath Ta Lo and deceives Wenwu?',o:['The Dweller-in-Darkness','The Great Protector','Death Dealer','Abomination'],a:0,
+ fact:'The Dweller-in-Darkness imitates Wenwu\u2019s late wife\u2019s voice to lure him.'},
+{id:'nwh',title:'Spider-Man: No Way Home',kind:'film',year:2021,mins:148,w:7,
+ why:'it shows what an incursion-style breach looks like and brings in other-universe heroes',
+ q:'What does Doctor Strange\u2019s spell do at the end of the film?',o:['Everyone forgets Peter Parker','It sends the villains home','It resets the Sacred Timeline','It erases Doctor Strange'],a:0,
+ fact:'The spell makes the whole world forget Peter Parker.'},
+{id:'mom',title:'Doctor Strange in the Multiverse of Madness',kind:'film',year:2022,mins:126,w:8,
+ why:'it explains incursions, the Illuminati, and the stakes of colliding universes',
+ q:'Which book does Wanda use to dreamwalk across universes?',o:['The Darkhold','The Book of Vishanti','The Necronomicon','The Book of Sins'],a:0,
+ fact:'Wanda uses the Darkhold, and the Scarlet Witch becomes the threat.'},
+{id:'wf',title:'Black Panther: Wakanda Forever',kind:'film',year:2022,mins:161,w:6,
+ why:'it introduces Namor and Talokan and makes Shuri the Black Panther',
+ q:'Who becomes the new Black Panther?',o:['Shuri','M\u2019Baku','Okoye','Nakia'],a:0,
+ fact:'Shuri takes the heart-shaped herb and becomes Black Panther.'},
+{id:'qm',title:'Ant-Man and the Wasp: Quantumania',kind:'film',year:2023,mins:125,w:8,
+ why:'it introduces Kang the Conqueror and sets the multiverse threat',
+ q:'Who is the main villain of Quantumania?',o:['Kang the Conqueror','Doctor Doom','Thanos','Ultron'],a:0,
+ fact:'Kang the Conqueror is exiled in the Quantum Realm.'},
+{id:'gotg3',title:'Guardians of the Galaxy Vol. 3',kind:'film',year:2023,mins:150,w:3,
+ why:'it closes out the Guardians and gives a cosmic-scale story',
+ q:'Whose origin story drives Vol. 3?',o:['Rocket','Gamora','Drax','Nebula'],a:0,
+ fact:'Rocket\u2019s origin with the High Evolutionary is the heart of the film.'},
+{id:'loki2',title:'Loki: Season 2',kind:'series',year:2023,eps:6,mins:315,w:9,
+ why:'it shows Loki holding the multiverse together and explains the TVA\u2019s role',
+ q:'What does Loki become at the end of Season 2?',o:['God of Stories who holds the timelines together','King of Asgard','A TVA prisoner','Variant of Kang'],a:0,
+ fact:'Loki sits at the center of the Temporal Loom and keeps the branches alive.'},
+{id:'dw',title:'Deadpool & Wolverine',kind:'film',year:2024,mins:128,w:7,
+ why:'it moves through the TVA and the Void, and brings in X-Men-era faces',
+ q:'Who is the main villain of Deadpool & Wolverine?',o:['Cassandra Nova','Mystique','Apocalypse','Sabretooth'],a:0,
+ fact:'Cassandra Nova rules the Void and is Charles Xavier\u2019s twin sister.'},
+{id:'bnw',title:'Captain America: Brave New World',kind:'film',year:2025,mins:118,w:6,
+ why:'it establishes Sam Wilson as Captain America and sets up global tension',
+ q:'What does President Ross turn into?',o:['Red Hulk','The Leader','Abomination','Juggernaut'],a:0,
+ fact:'Thaddeus Ross becomes the Red Hulk.'},
+{id:'tb',title:'Thunderbolts*',kind:'film',year:2025,mins:127,w:9,
+ why:'it introduces the New Avengers and the Sentry/Void, who matters to Doomsday',
+ q:'What is the name of Bob\u2019s dark alter ego?',o:['The Void','The Sentry','Red Guardian','Ghost'],a:0,
+ fact:'Bob Reynolds is the Sentry, and his shadow self is the Void.'},
+{id:'ff',title:'The Fantastic Four: First Steps',kind:'film',year:2025,mins:115,w:9,
+ why:'it introduces the Earth-828 Fantastic Four, Doom\u2019s rival family',
+ q:'Which cosmic being threatens Earth?',o:['Galactus','Thanos','Dormammu','Kang'],a:0,
+ fact:'Galactus targets Earth, and the Fantastic Four stand against him.'}
+];
+
+var S;
+function fresh(){return{phase:'start',currentIndex:0,seen:{},answeredCorrectly:{},missedOrWrong:{},unseen:{},awaitingAnswerForItem:null,opts:[],lastPick:null};}
+S=fresh();
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(m){return Math.floor(m/60)+'h '+('0'+(m%60)).slice(-2)+'m';}
+function runtime(it){return it.kind==='series'?it.eps+' episodes, ~'+fmt(it.mins):'1 film, '+fmt(it.mins);}
+function byId(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function status(id){return S.answeredCorrectly[id]?'correct':S.missedOrWrong[id]?'wrong':S.unseen[id]?'unseen':'na';}
+
+function progress(){
+  var done=S.phase==='summary'?ITEMS.length:S.currentIndex;
+  document.getElementById('barfill').style.width=(done/ITEMS.length*100)+'%';
+  document.getElementById('proglabel').textContent=S.phase==='start'?'Ready':S.phase==='summary'?'Final report':'Title '+(Math.min(S.currentIndex+1,ITEMS.length))+' of '+ITEMS.length;
+  var c=Object.keys(S.answeredCorrectly).length,w=Object.keys(S.missedOrWrong).length,u=Object.keys(S.unseen).length;
+  document.getElementById('progtally').textContent='Correct '+c+' · Review '+w+' · Unseen '+u;
+}
+
+function render(){
+  var el=document.getElementById('app'),it=ITEMS[S.currentIndex],h='';
+  if(S.phase==='start'){
+    h='<div class="card brief"><h2>Avengers: Doomsday briefing</h2>'+
+    '<p>Set after the Infinity Saga and fourteen months after Thunderbolts*, amid multiversal collapse and incursions. Heroes from three universes face Doctor Doom (Victor Von Doom, played by Robert Downey Jr.), a master of science and sorcery from Latveria with ties to Reed and Sue. Steve Rogers\u2019s Nomad thread and Loki\u2019s TVA involvement feed the crisis. Releases December 2026.</p>'+
+    '<h3>Earth-616: Avengers, Wakanda, Talokan</h3><p>Sam Wilson / Captain America (leading a new lineup), Joaquin Torres / Falcon, Thor, Loki, Shuri / Black Panther, M\u2019Baku, Namor, Namora, Attuma, Steve Rogers / Nomad, Peggy Carter.</p>'+
+    '<h3>Earth-616: New Avengers (Thunderbolts*)</h3><p>Yelena Belova, Red Guardian, Ghost, Bob Reynolds / Sentry / The Void.</p>'+
+    '<h3>Earth-828: Fantastic Four</h3><p>Sue Storm, Johnny Storm, with Reed Richards context.</p>'+
+    '<h3>Earth-10005: X-Men</h3><p>Charles Xavier, Magneto, Cyclops, Mystique.</p>'+
+    '<h3>How it works</h3><ul><li>Say whether you\u2019ve seen each title, from Infinity War onward.</li><li>If yes, answer one question. If no, we skip it with no penalty.</li><li>Finish early any time (key: F) for your watchlist.</li></ul>'+
+    '<div class="row" style="margin-top:18px"><button class="pri" data-act="begin">Begin the quiz</button></div></div>';
+  }else if(S.phase==='watch'){
+    h='<div class="card"><h2>'+esc(it.title)+'</h2><p class="meta">'+it.year+' · '+esc(runtime(it))+'</p>'+
+    '<p class="q">Have you seen this?</p><div class="row">'+
+    '<button class="pri" data-act="yes">Yes, I\u2019ve seen it (Y)</button>'+
+    '<button data-act="no">No (N)</button><button data-act="no">Not sure</button></div>'+
+    '<div class="row" style="margin-top:14px"><button class="ghost" data-act="finish">Finish &amp; show summary (F)</button></div></div>';
+  }else if(S.phase==='question'){
+    var b='';S.opts.forEach(function(oi,n){b+='<button data-act="ans" data-i="'+oi+'">'+(n+1)+'. '+esc(it.o[oi])+'</button>';});
+    h='<div class="card"><h2>'+esc(it.title)+'</h2><p class="meta">One question</p><p class="q">'+esc(it.q)+'</p><div class="btns">'+b+'</div>'+
+    '<div class="row" style="margin-top:14px"><button class="ghost" data-act="finish">Finish &amp; show summary (F)</button></div></div>';
+  }else if(S.phase==='feedback'){
+    var ok=S.answeredCorrectly[it.id];
+    h='<div class="card"><h2>'+esc(it.title)+'</h2><div class="fb '+(ok?'ok':'bad')+'"><strong>'+(ok?'Verified: correct':'Needs review: the answer is '+esc(it.o[it.a]))+'</strong>'+esc(it.fact)+'</div>'+
+    '<div class="row"><button class="pri" data-act="next">'+(S.currentIndex+1>=ITEMS.length?'See my summary':'Next title')+'</button></div></div>';
+  }else{
+    h=summary();
+  }
+  el.innerHTML=h;progress();
+  var f=el.querySelector('button.pri,button');if(f&&S.phase!=='summary')f.focus({preventScroll:true});
+}
+
+function summary(){
+  var log='',cands=[];
+  ITEMS.forEach(function(it,i){
+    var st=status(it.id),lbl={correct:'Verified / Correct',wrong:'Incorrect / Needs review',unseen:'Unseen / Missed',na:'Not reached'}[st];
+    log+='<li class="'+st+'"><span>'+esc(it.title)+'</span><span class="tag">'+lbl+'</span></li>';
+    if(st==='wrong'||st==='unseen')cands.push({it:it,i:i,st:st});
+  });
+  cands.sort(function(a,b){return b.it.w-a.it.w||a.i-b.i;});
+  var rewatch=false;
+  if(cands.length<2){
+    rewatch=true;
+    var seenIds=cands.map(function(c){return c.it.id;});
+    ITEMS.slice().sort(function(a,b){return b.w-a.w;}).forEach(function(it){
+      if(cands.length<2&&seenIds.indexOf(it.id)<0)cands.push({it:it,i:0,st:'rewatch'});
+    });
+  }
+  var h='<div class="card"><h2>Your session log</h2><ul class="log">'+log+'</ul>';
+  h+='<h2>'+(rewatch?'Best rewatch picks':'Watch these first')+'</h2>';
+  [0,1].forEach(function(n){
+    var c=cands[n];if(!c)return;
+    h+='<div class="rec"><h3>#'+(n+1)+' '+esc(c.it.title)+'</h3><div class="rt">'+esc(runtime(c.it))+'</div>'+
+    '<div class="tag">'+(c.st==='wrong'?'You missed this one':c.st==='unseen'?'You haven\u2019t seen this':'Strong Doomsday tie')+'</div></div>';
+  });
+  if(cands.length>=2){
+    h+='<p class="tip"><strong>Watch order:</strong> Start with '+esc(cands[0].it.title)+' because '+esc(cands[0].it.why)+'. Then watch '+esc(cands[1].it.title)+', since '+esc(cands[1].it.why)+'.</p>';
+    h+='<p class="tag">Combined: '+fmt(cands[0].it.mins+cands[1].it.mins)+'</p>';
+  }
+  h+='<div class="row"><button class="pri" data-act="restart">Play again</button></div></div>';
+  return h;
+}
+
+function advance(){S.currentIndex++;S.awaitingAnswerForItem=null;S.phase=S.currentIndex>=ITEMS.length?'summary':'watch';render();}
+
+function act(a,btn){
+  var it=ITEMS[S.currentIndex];
+  if(a==='begin'){S.phase='watch';render();}
+  else if(a==='yes'){S.seen[it.id]=true;S.awaitingAnswerForItem=it.id;S.opts=shuffle(it.o.map(function(_,i){return i;}));S.phase='question';render();}
+  else if(a==='no'){S.unseen[it.id]=true;advance();}
+  else if(a==='ans'){
+    var pick=parseInt(btn.getAttribute('data-i'),10);
+    if(pick===it.a)S.answeredCorrectly[it.id]=true;else S.missedOrWrong[it.id]=true;
+    S.awaitingAnswerForItem=null;S.phase='feedback';render();
+  }
+  else if(a==='next'){advance();}
+  else if(a==='finish'){S.phase='summary';render();}
+  else if(a==='restart'){S=fresh();render();}
+}
+
+document.getElementById('app').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-act]');if(b)act(b.getAttribute('data-act'),b);
+});
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key.toLowerCase(),app=document.getElementById('app');
+  function click(sel){var b=app.querySelector(sel);if(b){e.preventDefault();b.click();}}
+  if(k==='f'&&(S.phase==='watch'||S.phase==='question'))click('[data-act="finish"]');
+  else if(S.phase==='watch'&&k==='y')click('[data-act="yes"]');
+  else if(S.phase==='watch'&&k==='n')click('[data-act="no"]');
+  else if(S.phase==='question'&&/^[1-4]$/.test(k)){var bs=app.querySelectorAll('[data-act="ans"]');if(bs[+k-1]){e.preventDefault();bs[+k-1].click();}}
+});
+render();
+</script>
+</body>
+</html>
